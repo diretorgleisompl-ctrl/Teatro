@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palco Vivo | Escola de Teatro Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        :root {
+            --primary: #8B1538;
+            --gold: #D4AF37;
+            --dark: #0a0a0a;
+            --light: #f5f0e8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark);
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        .font-theatrical {
+            font-family: 'Cinzel', serif;
+        }
+        
+        .font-poetic {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Curtain Animation */
+        .curtain {
+            position: fixed;
+            top: 0;
+            width: 50%;
+            height: 100vh;
+            background: linear-gradient(90deg, #4a0e1c 0%, #8B1538 50%, #4a0e1c 100%);
+            z-index: 9999;
+            transition: transform 1.5s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        
+        .curtain-left { left: 0; transform-origin: left; }
+        .curtain-right { right: 0; transform-origin: right; }
+        
+        .curtain.open-left { transform: translateX(-100%); }
+        .curtain.open-right { transform: translateX(100%); }
+        
+        .curtain-texture {
+            background-image: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.1) 2px,
+                rgba(0,0,0,0.1) 4px
+            );
+        }
+        
+        /* Spotlight Effect */
+        .spotlight {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            mix-blend-mode: screen;
+        }
+        
+        /* Stage Floor */
+        .stage-floor {
+            background: 
+                linear-gradient(180deg, rgba(10,10,10,1) 0%, rgba(20,20,20,1) 100%),
+                repeating-linear-gradient(
+                    90deg,
+                    #1a1a1a 0px,
+                    #1a1a1a 100px,
+                    #151515 100px,
+                    #151515 200px
+                );
+            background-blend-mode: multiply;
+        }
+        
+        /* Gold Accents */
+        .text-gold { color: var(--gold); }
+        .bg-gold { background-color: var(--gold); }
+        .border-gold { border-color: var(--gold); }
+        
+        /* Card Hover Effects */
+        .theater-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(212,175,55,0.2);
+        }
+        
+        .theater-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold);
+            box-shadow: 0 20px 40px rgba(212,175,55,0.2);
+        }
+        
+        /* Timeline */
+        .timeline-line {
+            background: linear-gradient(to bottom, var(--gold), var(--primary));
+        }
+        
+        /* Mask Reveal */
+        .mask-reveal {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 4px;
+        }
+        
+        /* Quiz Options */
+        .quiz-option {
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .quiz-option:hover {
+            background: rgba(139,21,56,0.3);
+            border-color: var(--gold);
+        }
+        
+        .quiz-option.correct {
+            background: rgba(34,197,94,0.3);
+            border-color: #22c55e;
+        }
+        
+        .quiz-option.wrong {
+            background: rgba(239,68,68,0.3);
+            border-color: #ef4444;
+        }
+        
+        /* Character Creator Steps */
+        .step-indicator {
+            transition: all 0.3s;
+        }
+        
+        .step-indicator.active {
+            background: var(--gold);
+            color: var(--dark);
+        }
+        
+        /* Floating Elements */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Theater Masks Background */
+        .masks-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5c-8 0-15 5-15 12 0 4 2 8 5 10-3 2-5 6-5 10 0 7 7 12 15 12s15-5 15-12c0-4-2-8-5-10 3-2 5-6 5-10 0-7-7-12-15-12z' fill='none' stroke='rgba(212,175,55,0.05)' stroke-width='1'/%3E%3C/svg%3E");
+        }
+        
+        /* Progress Bar */
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+        }
+        
+        /* Modal */
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        
+        /* Typography Effects */
+        .text-shadow-gold {
+            text-shadow: 0 0 30px rgba(212,175,55,0.5);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--gold) 0%, #fff 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Navigation Active State */
+        .nav-link {
+            position: relative;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gold);
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        /* Breathing Animation for CTA */
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        
+        .breathe {
+            animation: breathe 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="masks-bg">
+    <!-- Opening Curtains -->
+    <div class="curtain curtain-left curtain-texture flex items-center justify-end">
+        <div class="text-gold text-6xl font-theatrical mr-8 opacity-50">🎭</div>
+    </div>
+    <div class="curtain curtain-right curtain-texture flex items-center justify-start">
+        <div class="text-gold text-6xl font-theatrical ml-8 opacity-50">🎭</div>
+    </div>
+    
+    <!-- Spotlight Effect -->
+    <div class="spotlight" id="spotlight"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-gold/20 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="showSection('home')">
+                    <div class="text-4xl">🎭</div>
+                    <div>
+                        <h1 class="font-theatrical text-2xl text-gold tracking-wider">PALCO VIVO</h1>
+                        <p class="text-xs text-gray-400 tracking-widest">ESCOLA DE TEATRO DIGITAL</p>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="showSection('historia')" class="nav-link text-sm uppercase tracking-wider hover:text-gold transition">História</button>
+                    <button onclick="showSection('laboratorio')" class="nav-link text-sm uppercase tracking-wider hover:text-gold transition">Laboratório</button>
+                    <button onclick="showSection('diario')" class="nav-link text-sm uppercase tracking-wider hover:text-gold transition">Diário</button>
+                    <button onclick="showSection('quiz')" class="nav-link text-sm uppercase tracking-wider hover:text-gold transition">Quiz</button>
+                    <button onclick="showSection('biblioteca')" class="nav-link text-sm uppercase tracking-wider hover:text-gold transition">Biblioteca</button>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center space-x-2 text-gold">
+                        <i class="fas fa-star"></i>
+                        <span class="text-sm font-bold" id="userLevel">Nível 1</span>
+                    </div>
+                    <button onclick="toggleMenu()" class="md:hidden text-2xl text-gold">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-black/95 border-t border-gold/20">
+            <div class="px-4 py-6 space-y-4">
+                <button onclick="showSection('historia')" class="block w-full text-left py-2 hover:text-gold">História do Teatro</button>
+                <button onclick="showSection('laboratorio')" class="block w-full text-left py-2 hover:text-gold">Laboratório de Criação</button>
+                <button onclick="showSection('diario')" class="block w-full text-left py-2 hover:text-gold">Diário do Ator</button>
+                <button onclick="showSection('quiz')" class="block w-full text-left py-2 hover:text-gold">Quiz Teatral</button>
+                <button onclick="showSection('biblioteca')" class="block w-full text-left py-2 hover:text-gold">Biblioteca</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        
+        <!-- HOME SECTION -->
+        <section id="home" class="section-active min-h-screen relative overflow-hidden">
+            <!-- Hero Background -->
+            <div class="absolute inset-0 z-0">
+                <div class="absolute inset-0 bg-gradient-to-b from-black via-black/80 to-black"></div>
+                <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 50% 50%, rgba(139,21,56,0.4) 0%, transparent 50%);"></div>
+            </div>
+            
+            <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32">
+                <div class="grid lg:grid-cols-2 gap-12 items-center min-h-[80vh]">
+                    <div class="space-y-8">
+                        <div class="inline-block px-4 py-2 border border-gold/30 rounded-full text-gold text-sm tracking-widest uppercase bg-gold/5">
+                            Bem-vindo ao Palco
+                        </div>
+                        
+                        <h1 class="font-theatrical text-5xl md:text-7xl lg:text-8xl leading-tight">
+                            <span class="block text-white">O TEATRO</span>
+                            <span class="block gradient-text italic font-poetic">começa em você</span>
+                        </h1>
+                        
+                        <p class="font-poetic text-xl md:text-2xl text-gray-300 leading-relaxed max-w-2xl">
+                            "O ator não representa, ele é. Não imita, transforma. Aqui, cada gesto é uma descoberta, cada palavra, uma revelação."
+                        </p>
+                        
+                        <div class="flex flex-wrap gap-4">
+                            <button onclick="showSection('laboratorio')" class="breathe px-8 py-4 bg-gradient-to-r from-red-900 to-red-700 text-white font-semibold rounded-lg hover:from-red-800 hover:to-red-600 transition-all transform hover:scale-105 shadow-lg shadow-red-900/50">
+                                <i class="fas fa-magic mr-2"></i>
+                                Criar Personagem
+                            </button>
+                            <button onclick="showSection('historia')" class="px-8 py-4 border-2 border-gold text-gold font-semibold rounded-lg hover:bg-gold hover:text-black transition-all">
+                                <i class="fas fa-book-open mr-2"></i>
+                                Explorar História
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-6 pt-8 text-gray-400">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-users text-gold"></i>
+                                <span>+10.000 estudantes</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-theater-masks text-gold"></i>
+                                <span>50+ técnicas</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-robot text-gold"></i>
+                                <span>IA Criativa</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative">
+                        <div class="float-anim relative">
+                            <div class="absolute inset-0 bg-gradient-to-r from-gold/20 to-red-600/20 rounded-full blur-3xl"></div>
+                            <img src="https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=800&q=80" alt="Teatro" class="relative rounded-2xl shadow-2xl border border-gold/20 mask-reveal">
+                            
+                            <!-- Floating Cards -->
+                            <div class="absolute -left-8 top-1/4 bg-black/80 backdrop-blur p-4 rounded-lg border border-gold/30 animate-pulse">
+                                <div class="text-gold text-2xl mb-1"><i class="fas fa-mask"></i></div>
+                                <div class="text-xs text-gray-300">Personagem</div>
+                            </div>
+                            
+                            <div class="absolute -right-4 bottom-1/4 bg-black/80 backdrop-blur p-4 rounded-lg border border-gold/30" style="animation: float 4s ease-in-out infinite reverse;">
+                                <div class="text-gold text-2xl mb-1"><i class="fas fa-scroll"></i></div>
+                                <div class="text-xs text-gray-300">Roteiro</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Access Cards -->
+                <div class="grid md:grid-cols-3 gap-6 mt-20">
+                    <div onclick="showSection('historia')" class="theater-card bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl cursor-pointer group">
+                        <div class="w-14 h-14 bg-red-900/30 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                            <i class="fas fa-landmark text-2xl text-gold"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-2">História do Teatro Brasileiro</h3>
+                        <p class="text-gray-400 text-sm">Da colônia à contemporaneidade. Descubra as raízes e as revoluções cênicas do Brasil.</p>
+                    </div>
+                    
+                    <div onclick="showSection('laboratorio')" class="theater-card bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl cursor-pointer group">
+                        <div class="w-14 h-14 bg-red-900/30 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                            <i class="fas fa-brain text-2xl text-gold"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-2">Laboratório com IA</h3>
+                        <p class="text-gray-400 text-sm">Crie personagens profundos com auxílio inteligente. Desenvolva corpo, voz e emoção.</p>
+                    </div>
+                    
+                    <div onclick="showSection('diario')" class="theater-card bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl cursor-pointer group">
+                        <div class="w-14 h-14 bg-red-900/30 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition">
+                            <i class="fas fa-book text-2xl text-gold"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-2">Diário do Ator</h3>
+                        <p class="text-gray-400 text-sm">Seu espaço pessoal de reflexão. Registre práticas, metas e evolução artística.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HISTÓRIA DO TEATRO BRASILEIRO -->
+        <section id="historia" class="hidden min-h-screen py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="font-theatrical text-5xl md:text-6xl text-gold mb-4">História do Teatro Brasileiro</h2>
+                    <p class="font-poetic text-xl text-gray-400 max-w-3xl mx-auto">
+                        "O teatro brasileiro é a alma do povo em cena. Cada período reflete nossas lutas, nossos sonhos e nossa identidade."
+                    </p>
+                </div>
+                
+                <!-- Timeline -->
+                <div class="relative">
+                    <div class="absolute left-1/2 transform -translate-x-1/2 w-1 h-full timeline-line rounded-full hidden md:block"></div>
+                    
+                    <!-- Era Colonial -->
+                    <div class="timeline-item mb-16 md:flex items-center justify-between">
+                        <div class="md:w-5/12 mb-8 md:mb-0 md:text-right">
+                            <div class="theater-card bg-gray-900/50 p-6 rounded-xl border border-gold/20">
+                                <span class="text-gold text-sm font-bold tracking-wider">1500-1808</span>
+                                <h3 class="font-theatrical text-2xl text-white mt-2 mb-3">Teatro Colonial</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">
+                                    Os primeiros autos religiosos e festas cívicas. A chegada da Corte portuguesa traz a cultura lírica e o teatro erudito. O Teatro Real de São João (1813) marca o início da cena profissional.
+                                </p>
+                                <div class="mt-4 flex justify-end gap-2">
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Autos</span>
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Ópera</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex w-2/12 justify-center">
+                            <div class="w-4 h-4 bg-gold rounded-full border-4 border-black z-10"></div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <img src="https://images.unsplash.com/photo-1514306191717-452ec28c7f91?w=600&q=80" alt="Teatro Colonial" class="rounded-lg opacity-80 hover:opacity-100 transition">
+                        </div>
+                    </div>
+                    
+                    <!-- Teatro de Revista -->
+                    <div class="timeline-item mb-16 md:flex items-center justify-between flex-row-reverse">
+                        <div class="md:w-5/12 mb-8 md:mb-0 md:text-left">
+                            <div class="theater-card bg-gray-900/50 p-6 rounded-xl border border-gold/20">
+                                <span class="text-gold text-sm font-bold tracking-wider">1850-1950</span>
+                                <h3 class="font-theatrical text-2xl text-white mt-2 mb-3">Teatro de Revista & Popular</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">
+                                    O teatro de revista domina com suas críticas sociais e música. O Teatro Municipal do Rio (1909) consagra a ópera. Surgem os primeiros dramaturgos brasileiros como Artur Azevedo.
+                                </p>
+                                <div class="mt-4 flex gap-2">
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Revista</span>
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Chanchada</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex w-2/12 justify-center">
+                            <div class="w-4 h-4 bg-gold rounded-full border-4 border-black z-10"></div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <img src="https://images.unsplash.com/photo-1503095392237-fc55088350b9?w=600&q=80" alt="Teatro de Revista" class="rounded-lg opacity-80 hover:opacity-100 transition">
+                        </div>
+                    </div>
+                    
+                    <!-- Teatro Moderno -->
+                    <div class="timeline-item mb-16 md:flex items-center justify-between">
+                        <div class="md:w-5/12 mb-8 md:mb-0 md:text-right">
+                            <div class="theater-card bg-gray-900/50 p-6 rounded-xl border border-gold/20">
+                                <span class="text-gold text-sm font-bold tracking-wider">1940-1960</span>
+                                <h3 class="font-theatrical text-2xl text-white mt-2 mb-3">Teatro Moderno</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">
+                                    O Seminário de Dramaturgia de 1940 marca a virada. Nelson Rodrigues explora a tragédia carioca. O Teatro Brasileiro de Comédia (TBC) de Franco Zampari revoluciona a cena.
+                                </p>
+                                <div class="mt-4 flex justify-end gap-2">
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Realismo</span>
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Tragédia</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex w-2/12 justify-center">
+                            <div class="w-4 h-4 bg-gold rounded-full border-4 border-black z-10"></div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80" alt="Teatro Moderno" class="rounded-lg opacity-80 hover:opacity-100 transition">
+                        </div>
+                    </div>
+                    
+                    <!-- Teatro Político -->
+                    <div class="timeline-item mb-16 md:flex items-center justify-between flex-row-reverse">
+                        <div class="md:w-5/12 mb-8 md:mb-0 md:text-left">
+                            <div class="theater-card bg-gray-900/50 p-6 rounded-xl border border-gold/20">
+                                <span class="text-gold text-sm font-bold tracking-wider">1960-1980</span>
+                                <h3 class="font-theatrical text-2xl text-white mt-2 mb-3">Teatro Político & Engajado</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">
+                                    O Teatro de Arena de São Paulo com Boal e Guarnieri. O Teatro Oficina de Zé Celso. O Teatro Experimental do Negro de Abdias Nascimento. Teatro como arma de transformação social.
+                                </p>
+                                <div class="mt-4 flex gap-2">
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Arena</span>
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Tropicalismo</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex w-2/12 justify-center">
+                            <div class="w-4 h-4 bg-gold rounded-full border-4 border-black z-10"></div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <img src="https://images.unsplash.com/photo-1514525253440-b393452e8d26?w=600&q=80" alt="Teatro Político" class="rounded-lg opacity-80 hover:opacity-100 transition">
+                        </div>
+                    </div>
+                    
+                    <!-- Contemporâneo -->
+                    <div class="timeline-item md:flex items-center justify-between">
+                        <div class="md:w-5/12 mb-8 md:mb-0 md:text-right">
+                            <div class="theater-card bg-gray-900/50 p-6 rounded-xl border border-gold/20">
+                                <span class="text-gold text-sm font-bold tracking-wider">1980-Presente</span>
+                                <h3 class="font-theatrical text-2xl text-white mt-2 mb-3">Teatro Contemporâneo</h3>
+                                <p class="text-gray-400 text-sm leading-relaxed">
+                                    Diversidade de linguagens, grupos independentes, teatro digital. A nova geração reinventa o palco com tecnologia, inclusão e novas narrativas. O teatro brasileiro conquista o mundo.
+                                </p>
+                                <div class="mt-4 flex justify-end gap-2">
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Performance</span>
+                                    <span class="px-3 py-1 bg-red-900/30 rounded-full text-xs text-gold">Digital</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="hidden md:flex w-2/12 justify-center">
+                            <div class="w-4 h-4 bg-gold rounded-full border-4 border-black z-10"></div>
+                        </div>
+                        <div class="md:w-5/12">
+                            <img src="https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=600&q=80" alt="Teatro Contemporâneo" class="rounded-lg opacity-80 hover:opacity-100 transition">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Personalidades -->
+                <div class="mt-24">
+                    <h3 class="font-theatrical text-3xl text-center text-gold mb-12">Grandes Nomes do Teatro Brasileiro</h3>
+                    <div class="grid md:grid-cols-4 gap-6">
+                        <div class="theater-card bg-gray-900 p-6 rounded-xl text-center group cursor-pointer" onclick="showPersonality('nelson')">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-800 to-red-600 flex items-center justify-center text-3xl">
+                                <i class="fas fa-user text-gold"></i>
+                            </div>
+                            <h4 class="font-theatrical text-lg text-white">Nelson Rodrigues</h4>
+                            <p class="text-gold text-sm">Dramaturgo</p>
+                            <p class="text-gray-500 text-xs mt-2">O Shakespeare brasileiro</p>
+                        </div>
+                        
+                        <div class="theater-card bg-gray-900 p-6 rounded-xl text-center group cursor-pointer" onclick="showPersonality('augusto')">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-800 to-red-600 flex items-center justify-center text-3xl">
+                                <i class="fas fa-user text-gold"></i>
+                            </div>
+                            <h4 class="font-theatrical text-lg text-white">Augusto Boal</h4>
+                            <p class="text-gold text-sm">Diretor</p>
+                            <p class="text-gray-500 text-xs mt-2">Teatro do Oprimido</p>
+                        </div>
+                        
+                        <div class="theater-card bg-gray-900 p-6 rounded-xl text-center group cursor-pointer" onclick="showPersonality('zecelso')">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-800 to-red-600 flex items-center justify-center text-3xl">
+                                <i class="fas fa-user text-gold"></i>
+                            </div>
+                            <h4 class="font-theatrical text-lg text-white">Zé Celso</h4>
+                            <p class="text-gold text-sm">Diretor</p>
+                            <p class="text-gray-500 text-xs mt-2">Teatro Oficina</p>
+                        </div>
+                        
+                        <div class="theater-card bg-gray-900 p-6 rounded-xl text-center group cursor-pointer" onclick="showPersonality('fernanda')">
+                            <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-red-800 to-red-600 flex items-center justify-center text-3xl">
+                                <i class="fas fa-user text-gold"></i>
+                            </div>
+                            <h4 class="font-theatrical text-lg text-white">Fernanda Montenegro</h4>
+                            <p class="text-gold text-sm">Atriz</p>
+                            <p class="text-gray-500 text-xs mt-2">A grande dama</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LABORATÓRIO DE CRIAÇÃO -->
+        <section id="laboratorio" class="hidden min-h-screen py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="font-theatrical text-5xl text-gold mb-4">Laboratório de Criação</h2>
+                    <p class="font-poetic text-lg text-gray-400">
+                        "O personagem nasce da pergunta, cresce na investigação e vive na contradição."
+                    </p>
+                </div>
+                
+                <!-- Progress Steps -->
+                <div class="flex justify-center mb-12">
+                    <div class="flex items-center space-x-4">
+                        <div class="step-indicator active w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gold font-bold border border-gold" data-step="1">1</div>
+                        <div class="w-16 h-0.5 bg-gray-700"></div>
+                        <div class="step-indicator w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-500 font-bold border border-gray-600" data-step="2">2</div>
+                        <div class="w-16 h-0.5 bg-gray-700"></div>
+                        <div class="step-indicator w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-500 font-bold border border-gray-600" data-step="3">3</div>
+                        <div class="w-16 h-0.5 bg-gray-700"></div>
+                        <div class="step-indicator w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-gray-500 font-bold border border-gray-600" data-step="4">4</div>
+                    </div>
+                </div>
+                
+                <!-- Character Creator Form -->
+                <div class="bg-gradient-to-br from-gray-900 to-black rounded-2xl p-8 border border-gold/20 shadow-2xl">
+                    <!-- Step 1: Essência -->
+                    <div id="step1" class="step-content">
+                        <h3 class="font-theatrical text-2xl text-white mb-6">1. A Essência do Personagem</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Qual é o nome do seu personagem?</label>
+                                <input type="text" id="charName" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none transition" placeholder="Ex: Dona Flor">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Idade e época</label>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <input type="number" id="charAge" class="bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Idade">
+                                    <select id="charEra" class="bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none">
+                                        <option value="">Selecione a época</option>
+                                        <option value="atual">Atual</option>
+                                        <option value="anos50">Anos 50</option>
+                                        <option value="colonial">Período Colonial</option>
+                                        <option value="futuro">Futurista</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">O que este personagem quer mais do que tudo? (Objetivo)</label>
+                                <textarea id="charObjective" rows="3" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Ex: Ser amada incondicionalmente, mas sem perder sua independência..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Qual é seu maior medo?</label>
+                                <input type="text" id="charFear" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Ex: A solidão, a traição, a morte...">
+                            </div>
+                            
+                            <button onclick="nextStep(2)" class="w-full py-4 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition transform hover:scale-[1.02]">
+                                Continuar para Corporeidade <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Corporeidade -->
+                    <div id="step2" class="step-content hidden">
+                        <h3 class="font-theatrical text-2xl text-white mb-6">2. O Corpo em Cena</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Como este personagem anda?</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="selectOption(this, 'walk')" class="option-btn p-4 border border-gold/30 rounded-lg text-left hover:bg-gold/10 transition" data-value="leve">
+                                        <i class="fas fa-feather text-gold mb-2"></i>
+                                        <div class="text-white text-sm">Leve, quase flutuando</div>
+                                    </button>
+                                    <button onclick="selectOption(this, 'walk')" class="option-btn p-4 border border-gold/30 rounded-lg text-left hover:bg-gold/10 transition" data-value="pesado">
+                                        <i class="fas fa-weight-hanging text-gold mb-2"></i>
+                                        <div class="text-white text-sm">Pesado, arrastando os pés</div>
+                                    </button>
+                                    <button onclick="selectOption(this, 'walk')" class="option-btn p-4 border border-gold/30 rounded-lg text-left hover:bg-gold/10 transition" data-value="rapido">
+                                        <i class="fas fa-wind text-gold mb-2"></i>
+                                        <div class="text-white text-sm">Rápido, nervoso</div>
+                                    </button>
+                                    <button onclick="selectOption(this, 'walk')" class="option-btn p-4 border border-gold/30 rounded-lg text-left hover:bg-gold/10 transition" data-value="seguro">
+                                        <i class="fas fa-crown text-gold mb-2"></i>
+                                        <div class="text-white text-sm">Seguro, postura ereta</div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Qual é a qualidade da voz?</label>
+                                <select id="charVoice" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none">
+                                    <option value="">Selecione...</option>
+                                    <option value="grave">Grave e pausada</option>
+                                    <option value="aguda">Aguda e rápida</option>
+                                    <option value="rouca">Rouca, fumante</option>
+                                    <option value="melodica">Melódica, cantante</option>
+                                    <option value="sussurrada">Sussurrada, íntima</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Gestos característicos</label>
+                                <textarea id="charGestures" rows="2" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Ex: Toca o colar quando nervosa, pisca os olhos rapidamente quando mente..."></textarea>
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button onclick="prevStep(1)" class="flex-1 py-4 border border-gold/30 text-gold rounded-lg hover:bg-gold/10 transition">
+                                    <i class="fas fa-arrow-left mr-2"></i> Voltar
+                                </button>
+                                <button onclick="nextStep(3)" class="flex-1 py-4 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition">
+                                    Continuar <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Emocional -->
+                    <div id="step3" class="step-content hidden">
+                        <h3 class="font-theatrical text-2xl text-white mb-6">3. Mapa Emocional</h3>
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-gold text-sm mb-4">Emoções predominantes (selecione até 3)</label>
+                                <div class="grid grid-cols-3 gap-3" id="emotionGrid">
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-red-900/30 transition" data-emotion="paixao">
+                                        <div class="text-2xl mb-1">🔥</div>
+                                        <div class="text-xs text-gray-300">Paixão</div>
+                                    </button>
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-blue-900/30 transition" data-emotion="medo">
+                                        <div class="text-2xl mb-1">😰</div>
+                                        <div class="text-xs text-gray-300">Medo</div>
+                                    </button>
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-yellow-900/30 transition" data-emotion="alegria">
+                                        <div class="text-2xl mb-1">✨</div>
+                                        <div class="text-xs text-gray-300">Alegria</div>
+                                    </button>
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-purple-900/30 transition" data-emotion="nostalgia">
+                                        <div class="text-2xl mb-1">🌙</div>
+                                        <div class="text-xs text-gray-300">Nostalgia</div>
+                                    </button>
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-gray-700/50 transition" data-emotion="raiva">
+                                        <div class="text-2xl mb-1">⚡</div>
+                                        <div class="text-xs text-gray-300">Raiva</div>
+                                    </button>
+                                    <button onclick="toggleEmotion(this)" class="emotion-btn p-3 border border-gold/30 rounded-lg text-center hover:bg-green-900/30 transition" data-emotion="esperanca">
+                                        <div class="text-2xl mb-1">🌱</div>
+                                        <div class="text-xs text-gray-300">Esperança</div>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Conflito interno principal</label>
+                                <textarea id="charConflict" rows="3" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Ex: Quer amar, mas teme se machucar. Deseja liberdade, mas precisa de segurança..."></textarea>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gold text-sm mb-2">Ferida emocional de infância</label>
+                                <input type="text" id="charWound" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="Ex: Abandono, rejeição, superproteção...">
+                            </div>
+                            
+                            <div class="flex gap-4">
+                                <button onclick="prevStep(2)" class="flex-1 py-4 border border-gold/30 text-gold rounded-lg hover:bg-gold/10 transition">
+                                    <i class="fas fa-arrow-left mr-2"></i> Voltar
+                                </button>
+                                <button onclick="nextStep(4)" class="flex-1 py-4 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition">
+                                    Gerar Personagem <i class="fas fa-magic ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: Result -->
+                    <div id="step4" class="step-content hidden">
+                        <div class="text-center mb-8">
+                            <div class="inline-block p-4 rounded-full bg-gold/20 mb-4">
+                                <i class="fas fa-theater-masks text-4xl text-gold"></i>
+                            </div>
+                            <h3 class="font-theatrical text-3xl text-white">Seu Personagem Está Pronto</h3>
+                        </div>
+                        
+                        <div class="bg-black/30 rounded-xl p-6 border border-gold/20 mb-6">
+                            <h4 id="resultName" class="font-theatrical text-2xl text-gold mb-4"></h4>
+                            <div id="resultContent" class="space-y-4 text-gray-300 text-sm leading-relaxed font-poetic"></div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-red-900/20 p-4 rounded-lg border border-red-500/30">
+                                <h5 class="text-gold text-sm font-bold mb-2"><i class="fas fa-bullseye mr-2"></i>Objetivo Cênico</h5>
+                                <p id="resultObjective" class="text-xs text-gray-400"></p>
+                            </div>
+                            <div class="bg-blue-900/20 p-4 rounded-lg border border-blue-500/30">
+                                <h5 class="text-gold text-sm font-bold mb-2"><i class="fas fa-heart mr-2"></i>Conflito Interno</h5>
+                                <p id="resultConflict" class="text-xs text-gray-400"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="saveCharacter()" class="flex-1 py-4 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition">
+                                <i class="fas fa-save mr-2"></i> Salvar no Diário
+                            </button>
+                            <button onclick="resetCharacter()" class="flex-1 py-4 border border-gold/30 text-gold rounded-lg hover:bg-gold/10 transition">
+                                <i class="fas fa-redo mr-2"></i> Criar Novo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips -->
+                <div class="mt-12 grid md:grid-cols-3 gap-6">
+                    <div class="bg-gray-900/50 p-6 rounded-xl border border-gold/10">
+                        <i class="fas fa-lightbulb text-gold text-2xl mb-3"></i>
+                        <h4 class="text-white font-semibold mb-2">Dica do Diretor</h4>
+                        <p class="text-gray-400 text-sm">"O personagem existe na contradição. Nunca crie alguém 100% bom ou mau."</p>
+                    </div>
+                    <div class="bg-gray-900/50 p-6 rounded-xl border border-gold/10">
+                        <i class="fas fa-hand-sparkles text-gold text-2xl mb-3"></i>
+                        <h4 class="text-white font-semibold mb-2">Exercício Prático</h4>
+                        <p class="text-gray-400 text-sm">Escreva 3 páginas de diário na voz do personagem todos os dias por uma semana.</p>
+                    </div>
+                    <div class="bg-gray-900/50 p-6 rounded-xl border border-gold/10">
+                        <i class="fas fa-users text-gold text-2xl mb-3"></i>
+                        <h4 class="text-white font-semibold mb-2">Improvisação</h4>
+                        <p class="text-gray-400 text-sm">Coloque seu personagem em situações cotidianas: comprando pão, no médico...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIÁRIO DO ATOR -->
+        <section id="diario" class="hidden min-h-screen py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="font-theatrical text-5xl text-gold mb-4">Diário do Ator</h2>
+                    <p class="font-poetic text-lg text-gray-400">
+                        "O diário é o espelho onde o ator se encontra. Registre, reflita, evolua."
+                    </p>
+                </div>
+                
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Sidebar -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                            <div class="flex items-center space-x-4 mb-6">
+                                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-gold to-yellow-600 flex items-center justify-center text-2xl">
+                                    <i class="fas fa-user text-black"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-white font-semibold">Meu Perfil</h3>
+                                    <p class="text-gold text-sm">Estudante de Teatro</p>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">Nível</span>
+                                    <span class="text-gold font-bold" id="diaryLevel">1</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">Personagens Criados</span>
+                                    <span class="text-white font-bold" id="charCount">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">Dias de Prática</span>
+                                    <span class="text-white font-bold" id="practiceDays">0</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-400 text-sm">Quiz Completados</span>
+                                    <span class="text-white font-bold" id="quizCompleted">0</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-6 pt-6 border-t border-gold/20">
+                                <div class="text-xs text-gray-500 mb-2">Progresso para Nível 2</div>
+                                <div class="w-full bg-gray-800 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-gold to-yellow-600 h-2 rounded-full" style="width: 25%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                            <h4 class="text-gold font-theatrical mb-4">Metas de Estudo</h4>
+                            <div class="space-y-3" id="goalsList">
+                                <div class="flex items-center space-x-3">
+                                    <input type="checkbox" class="w-4 h-4 rounded border-gold/30 text-gold focus:ring-gold bg-black">
+                                    <span class="text-gray-300 text-sm">Praticar vocalização 15min</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <input type="checkbox" class="w-4 h-4 rounded border-gold/30 text-gold focus:ring-gold bg-black">
+                                    <span class="text-gray-300 text-sm">Ler 10 páginas de dramaturgia</span>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <input type="checkbox" class="w-4 h-4 rounded border-gold/30 text-gold focus:ring-gold bg-black">
+                                    <span class="text-gray-300 text-sm">Estudar história do teatro</span>
+                                </div>
+                            </div>
+                            <button onclick="addGoal()" class="mt-4 w-full py-2 border border-dashed border-gold/30 text-gold/60 rounded-lg hover:border-gold hover:text-gold transition text-sm">
+                                <i class="fas fa-plus mr-2"></i>Adicionar Meta
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Content -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- New Entry -->
+                        <div class="bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                            <h3 class="font-theatrical text-xl text-white mb-4">Nova Entrada</h3>
+                            <div class="space-y-4">
+                                <div class="flex gap-4">
+                                    <select id="entryType" class="bg-black/50 border border-gold/30 rounded-lg px-4 py-2 text-white text-sm focus:border-gold focus:outline-none">
+                                        <option value="pratica">Prática de Ensaio</option>
+                                        <option value="reflexao">Reflexão</option>
+                                        <option value="personagem">Estudo de Personagem</option>
+                                        <option value="emocional">Diário Emocional</option>
+                                    </select>
+                                    <input type="date" id="entryDate" class="bg-black/50 border border-gold/30 rounded-lg px-4 py-2 text-white text-sm focus:border-gold focus:outline-none">
+                                </div>
+                                <textarea id="entryContent" rows="4" class="w-full bg-black/50 border border-gold/30 rounded-lg px-4 py-3 text-white focus:border-gold focus:outline-none" placeholder="O que você descobriu hoje sobre sua arte? Como foi o ensaio? Que emoções surgiram?"></textarea>
+                                <button onclick="saveEntry()" class="px-6 py-3 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition">
+                                    <i class="fas fa-save mr-2"></i> Registrar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Entries -->
+                        <div class="space-y-4" id="entriesList">
+                            <h3 class="font-theatrical text-xl text-gold mb-4">Registros Recentes</h3>
+                            
+                            <!-- Sample Entry -->
+                            <div class="bg-gray-900/30 p-6 rounded-xl border border-gold/10 hover:border-gold/30 transition">
+                                <div class="flex justify-between items-start mb-3">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="px-3 py-1 bg-gold/20 text-gold text-xs rounded-full">Reflexão</span>
+                                        <span class="text-gray-500 text-sm">Hoje</span>
+                                    </div>
+                                    <button class="text-gray-500 hover:text-gold transition"><i class="fas fa-ellipsis-h"></i></button>
+                                </div>
+                                <p class="text-gray-300 text-sm leading-relaxed">
+                                    Hoje percebi que meu personagem está muito intelectualizado. Preciso encontrar mais o primitivo, o animal. O exercício de máscaras neutras me ajudou a liberar o corpo.
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Saved Characters -->
+                        <div class="bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                            <h3 class="font-theatrical text-xl text-gold mb-4">Meus Personagens</h3>
+                            <div id="savedCharacters" class="grid gap-4">
+                                <p class="text-gray-500 text-sm italic">Nenhum personagem salvo ainda. Crie um no Laboratório!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ TEATRAL -->
+        <section id="quiz" class="hidden min-h-screen py-20">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="font-theatrical text-5xl text-gold mb-4">Quiz Teatral</h2>
+                    <p class="font-poetic text-lg text-gray-400">
+                        "Conhecimento sem provocação é apenas informação. Teste suas referências."
+                    </p>
+                </div>
+                
+                <!-- Quiz Container -->
+                <div id="quizContainer" class="bg-gradient-to-br from-gray-900 to-black rounded-2xl p-8 border border-gold/20 shadow-2xl">
+                    <!-- Start Screen -->
+                    <div id="quizStart" class="text-center py-12">
+                        <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-gold to-yellow-600 flex items-center justify-center text-4xl">
+                            <i class="fas fa-trophy text-black"></i>
+                        </div>
+                        <h3 class="font-theatrical text-3xl text-white mb-4">Desafio de Conhecimento</h3>
+                        <p class="text-gray-400 mb-8 max-w-md mx-auto">
+                            10 perguntas sobre história do teatro brasileiro, técnicas de interpretação e grandes mestres. Ganhe pontos e suba de nível!
+                        </p>
+                        <button onclick="startQuiz()" class="px-8 py-4 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition transform hover:scale-105">
+                            Começar Quiz <i class="fas fa-play ml-2"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Question Screen -->
+                    <div id="quizQuestion" class="hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-gold text-sm">Pergunta <span id="currentQ">1</span>/10</span>
+                            <span class="text-gold text-sm font-bold"><span id="currentScore">0</span> pts</span>
+                        </div>
+                        
+                        <div class="w-full bg-gray-800 rounded-full h-2 mb-8">
+                            <div id="progressBar" class="bg-gradient-to-r from-gold to-yellow-600 h-2 rounded-full transition-all" style="width: 10%"></div>
+                        </div>
+                        
+                        <h3 id="questionText" class="font-theatrical text-2xl text-white mb-8 leading-relaxed"></h3>
+                        
+                        <div id="optionsContainer" class="space-y-3">
+                            <!-- Options will be inserted here -->
+                        </div>
+                        
+                        <div id="feedbackArea" class="mt-6 hidden">
+                            <div id="feedbackContent" class="p-4 rounded-lg mb-4"></div>
+                            <button onclick="nextQuestion()" class="w-full py-3 bg-gold text-black font-bold rounded-lg hover:bg-yellow-400 transition">
+                                Próxima Pergunta <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Results Screen -->
+                    <div id="quizResults" class="hidden text-center py-12">
+                        <div class="w-32 h-32 mx-auto mb-6 rounded-full bg-gradient-to-br from-gold to-yellow-600 flex items-center justify-center text-5xl">
+                            <i class="fas fa-crown text-black"></i>
+                        </div>
+                        <h3 class="font-theatrical text-4xl text-gold mb-2">Quiz Finalizado!</h3>
+                        <p id="resultMessage" class="text-gray-400 mb-6"></p>
+                        
+                        <div class="bg-black/30 rounded-xl p-6 mb-8 inline-block">
+                            <div class="text-5xl font-bold text-white mb-2" id="finalScore">0</div>
+                            <div class="text-gold text-sm">pontos</div>
+                        </div>
+                        
+                        <div class="flex justify-center gap-4">
+                            <button onclick="restartQuiz()" class="px-6 py-3 border border-gold text-gold rounded-lg hover:bg-gold hover:text-black transition">
+                                <i class="fas fa-redo mr-2"></i> Tentar Novamente
+                            </button>
+                            <button onclick="showSection('biblioteca')" class="px-6 py-3 bg-gradient-to-r from-gold to-yellow-600 text-black font-bold rounded-lg hover:from-yellow-400 hover:to-yellow-500 transition">
+                                <i class="fas fa-book mr-2"></i> Estudar Mais
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Achievements -->
+                <div class="mt-12 grid grid-cols-4 gap-4">
+                    <div class="bg-gray-900/50 p-4 rounded-xl text-center opacity-50" id="ach1">
+                        <i class="fas fa-star text-3xl text-gold mb-2"></i>
+                        <div class="text-xs text-gray-400">Primeiros Passos</div>
+                    </div>
+                    <div class="bg-gray-900/50 p-4 rounded-xl text-center opacity-50" id="ach2">
+                        <i class="fas fa-fire text-3xl text-orange-500 mb-2"></i>
+                        <div class="text-xs text-gray-400">Sequência Perfeita</div>
+                    </div>
+                    <div class="bg-gray-900/50 p-4 rounded-xl text-center opacity-50" id="ach3">
+                        <i class="fas fa-brain text-3xl text-purple-500 mb-2"></i>
+                        <div class="text-xs text-gray-400">Mestre do Teatro</div>
+                    </div>
+                    <div class="bg-gray-900/50 p-4 rounded-xl text-center opacity-50" id="ach4">
+                        <i class="fas fa-infinity text-3xl text-blue-500 mb-2"></i>
+                        <div class="text-xs text-gray-400">Estudante Dedicado</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BIBLIOTECA -->
+        <section id="biblioteca" class="hidden min-h-screen py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="font-theatrical text-5xl text-gold mb-4">Biblioteca Teatral</h2>
+                    <p class="font-poetic text-lg text-gray-400">
+                        "O ator deve ser um eterno estudante. Aqui, o conhecimento é seu aliado."
+                    </p>
+                </div>
+                
+                <!-- Search -->
+                <div class="max-w-2xl mx-auto mb-12">
+                    <div class="relative">
+                        <input type="text" id="searchLib" onkeyup="searchLibrary()" placeholder="Buscar conceitos, técnicas, autores..." class="w-full bg-black/50 border border-gold/30 rounded-full px-6 py-4 pl-12 text-white focus:border-gold focus:outline-none">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gold"></i>
+                    </div>
+                </div>
+                
+                <!-- Categories -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="libraryGrid">
+                    <!-- Técnicas -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-hand-paper text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Técnicas de Atuação</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Sistema Stanislavski</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Método de Interpretação</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Teatro Físico</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Máscaras Neutras</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Clown</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Vocais -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-microphone text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Preparação Vocal</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Respiração Diafragmática</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Projeção de Voz</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Articulação</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Ressonadores</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Dicção</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Corporal -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-walking text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Preparação Corporal</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Alongamento</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Consciência Corporal</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Centro de Energia</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Relaxamento</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Equilíbrio</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Dramaturgia -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-scroll text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Análise Dramatúrgica</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Unidades de Ação</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Obstáculos e Objetivos</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Subtexto</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Arco Dramático</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Conflito Cênico</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Glossário -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-book text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Glossário Teatral</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Platéia</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Boca de Cena</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Quarta Parede</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Off</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Blocking</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Autores -->
+                    <div class="theater-card bg-gradient-to-br from-gray-900 to-black p-6 rounded-2xl border border-gold/20">
+                        <div class="w-12 h-12 bg-red-900/30 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-feather-alt text-gold text-xl"></i>
+                        </div>
+                        <h3 class="font-theatrical text-xl text-white mb-3">Grandes Autores BR</h3>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Nelson Rodrigues</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Ariano Suassuna</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Plínio Marcos</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Maria Adelaide Amaral</li>
+                            <li class="hover:text-gold cursor-pointer transition"><i class="fas fa-chevron-right text-xs mr-2"></i>Newton Moreno</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Featured Content -->
+                <div class="mt-12 bg-gradient-to-r from-red-900/20 to-black rounded-2xl p-8 border border-gold/20">
+                    <div class="flex items-start space-x-6">
+                        <div class="w-16 h-16 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-lightbulb text-2xl text-gold"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-theatrical text-2xl text-gold mb-2">Conceito do Dia: Ação Física</h4>
+                            <p class="text-gray-300 leading-relaxed mb-4">
+                                Segundo Stanislavski, a ação física é a base de toda construção cênica. O ator deve sempre buscar ações concretas, físicas, realizáveis no espaço. A emoção surge naturalmente da ação correta, nunca o contrário.
+                            </p>
+                            <button class="text-gold hover:text-yellow-400 text-sm font-semibold transition">
+                                Ler mais sobre Técnica Stanislavski <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gold/20 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-2xl">🎭</span>
+                        <span class="font-theatrical text-xl text-gold">PALCO VIVO</span>
+                    </div>
+                    <p class="text-gray-500 text-sm">
+                        Escola Digital de Teatro Brasileiro. Formando atores autônomos, criativos e conscientes desde 2024.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Conteúdo</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" onclick="showSection('historia')" class="hover:text-gold transition">História do Teatro</a></li>
+                        <li><a href="#" onclick="showSection('laboratorio')" class="hover:text-gold transition">Laboratório de Criação</a></li>
+                        <li><a href="#" onclick="showSection('biblioteca')" class="hover:text-gold transition">Biblioteca</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Ferramentas</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" onclick="showSection('diario')" class="hover:text-gold transition">Diário do Ator</a></li>
+                        <li><a href="#" onclick="showSection('quiz')" class="hover:text-gold transition">Quiz Teatral</a></li>
+                        <li><a href="#" class="hover:text-gold transition">Comunidade</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Conecte-se</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center text-gold hover:bg-gold hover:text-black transition">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center text-gold hover:bg-gold hover:text-black transition">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-900 rounded-full flex items-center justify-center text-gold hover:bg-gold hover:text-black transition">
+                            <i class="fab fa-spotify"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-900 pt-8 text-center text-gray-600 text-sm">
+                <p>&copy; 2024 Palco Vivo. Todos os direitos reservados. Feito com 🎭 para artistas.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="personalityModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('personalityModal')"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-gradient-to-br from-gray-900 to-black p-8 rounded-2xl border border-gold/30 max-w-lg w-full mx-4">
+            <button onclick="closeModal('personalityModal')" class="absolute top-4 right-4 text-gray-500 hover:text-gold">
+                <i class="fas fa-times text-xl"></i>
+            </button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global State
+        let currentSection = 'home';
+        let currentLabStep = 1;
+        let selectedEmotions = [];
+        let quizScore = 0;
+        let currentQuestion = 0;
+        let userLevel = 1;
+        let userXP = 0;
+        
+        // Quiz Questions
+        const quizData = [
+            {
+                question: "Quem é considerado o pai do teatro moderno brasileiro?",
+                options: ["Nelson Rodrigues", "Oswald de Andrade", "Mário de Andrade", "Carlos Drummond"],
+                correct: 0,
+                explanation: "Nelson Rodrigues (1912-1980) revolucionou o teatro brasileiro com suas tragédias cariocas, explorando temas como adultério, incesto e loucura."
+            },
+            {
+                question: "Qual técnica de atuação foi desenvolvida por Constantin Stanislavski?",
+                options: ["Método Corporal", "Sistema de Atuação", "Teatro do Oprimido", "Biomecânica"],
+                correct: 1,
+                explanation: "O Sistema Stanislavski enfatiza a memória afetiva, a ação física e a busca pela verdade cênica através do subconsciente."
+            },
+            {
+                question: "O Teatro de Arena foi fundado em qual cidade?",
+                options: ["Rio de Janeiro", "São Paulo", "Salvador", "Belo Horizonte"],
+                correct: 1,
+                explanation: "O Teatro de Arena foi fundado em São Paulo em 1953 por José Renato, Gianfrancesco Guarnieri e outros, tornando-se símbolo do teatro político brasileiro."
+            },
+            {
+                question: "Qual é o objetivo principal de uma 'ação física' no teatro?",
+                options: ["Causar impacto visual", "Gerar emoção autêntica", "Impressionar o público", "Demonstrar técnica"],
+                correct: 1,
+                explanation: "Segundo Stanislavski, a ação física correta gera emoção autêntica. O ator deve focar na ação concreta, não em 'representar' emoções."
+            },
+            {
+                question: "Quem criou o Teatro do Oprimido?",
+                options: ["Augusto Boal", "Zé Celso Martinez", "Antunes Filho", "Gerald Thomas"],
+                correct: 0,
+                explanation: "Augusto Boal (1931-2009) desenvolveu o Teatro do Oprimido, uma forma de teatro participativo voltado para a conscientização política e social."
+            },
+            {
+                question: "Qual movimento buscava criar uma arte brasileira baseada nas tradições populares do Nordeste?",
+                options: ["Tropicalismo", "Movimento Armorial", "Teatro de Arena", "Estética do Grotesco"],
+                correct: 1,
+                explanation: "O Movimento Armorial, liderado por Ariano Suassuna, buscava valorizar as tradições culturais do Nordeste brasileiro no teatro."
+            },
+            {
+                question: "O que é 'subtexto' em uma interpretação?",
+                options: ["O texto escrito pelo autor", "O que está implícito além das palavras", "A didascália da peça", "A tradução do texto"],
+                correct: 1,
+                explanation: "O subtexto é o significado oculto, o que o personagem realmente pensa e sente além do que diz explicitamente."
+            },
+            {
+                question: "Qual destas NÃO é uma emoção básica segundo o teatro?",
+                options: ["Medo", "Raiva", "Empatia", "Alegria"],
+                correct: 2,
+                explanation: "As emoções básicas geralmente incluem medo, raiva, alegria, tristeza, nojo e surpresa. Empatia é uma capacidade, não uma emoção básica."
+            },
+            {
+                question: "O Teatro Oficina é conhecido por:",
+                options: ["Realismo psicológico", "Estética trash e experimental", "Comédia musical", "Teatro de bonecos"],
+                correct: 1,
+                explanation: "Sob a direção de Zé Celso Martinez Corrêa, o Teatro Oficina desenvolveu uma estética radical, experimental e frequentemente chamada de 'trash'."
+            },
+            {
+                question: "Qual é a função do 'obstáculo' em uma cena?",
+                options: ["Atrapalhar o ator", "Criar conflito e dramaticidade", "Fazer o público rir", "Demonstrar habilidade técnica"],
+                correct: 1,
+                explanation: "O obstáculo (ou conflito) é essencial para a dramaticidade. Sem obstáculos, não há ação; sem ação, não há teatro."
+            }
+        ];
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Open curtains
+            setTimeout(() => {
+                document.querySelector('.curtain-left').classList.add('open-left');
+                document.querySelector('.curtain-right').classList.add('open-right');
+            }, 500);
+            
+            // Spotlight effect
+            document.addEventListener('mousemove', (e) => {
+                const spotlight = document.getElementById('spotlight');
+                spotlight.style.left = e.clientX - 300 + 'px';
+                spotlight.style.top = e.clientY - 300 + 'px';
+                spotlight.style.opacity = '1';
+            });
+            
+            // Scroll effects
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('navbar');
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-black/95');
+                } else {
+                    nav.classList.remove('bg-black/95');
+                }
+            });
+            
+            // GSAP Animations
+            if (typeof gsap !== 'undefined') {
+                gsap.registerPlugin(ScrollTrigger);
+                
+                gsap.utils.toArray('.timeline-item').forEach((item, i) => {
+                    gsap.from(item, {
+                        scrollTrigger: {
+                            trigger: item,
+                            start: 'top 80%',
+                        },
+                        opacity: 0,
+                        y: 50,
+                        duration: 0.8,
+                        delay: i * 0.2
+                    });
+                });
+            }
+            
+            // Load saved data
+            loadUserData();
+        });
+        
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('main > section').forEach(section => {
+                section.classList.add('hidden');
+                section.classList.remove('section-active');
+            });
+            
+            // Show target section
+            document.getElementById(sectionId).classList.remove('hidden');
+            document.getElementById(sectionId).classList.add('section-active');
+            
+            // Update nav
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            currentSection = sectionId;
+            window.scrollTo(0, 0);
+            
+            // Close mobile menu
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+        
+        function toggleMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+        
+        // Character Creator
+        function nextStep(step) {
+            // Validate current step
+            if (step === 2 && !document.getElementById('charName').value) {
+                alert('Por favor, dê um nome ao seu personagem.');
+                return;
+            }
+            
+            // Hide current step
+            document.getElementById(`step${currentLabStep}`).classList.add('hidden');
+            
+            // Show next step
+            currentLabStep = step;
+            document.getElementById(`step${step}`).classList.remove('hidden');
+            
+            // Update indicators
+            document.querySelectorAll('.step-indicator').forEach((ind, i) => {
+                if (i < step) {
+                    ind.classList.add('active');
+                    ind.classList.remove('text-gray-500', 'border-gray-600');
+                    ind.classList.add('text-gold', 'border-gold');
+                }
+            });
+        }
+        
+        function prevStep(step) {
+            document.getElementById(`step${currentLabStep}`).classList.add('hidden');
+            currentLabStep = step;
+            document.getElementById(`step${step}`).classList.remove('hidden');
+        }
+        
+        function selectOption(btn, type) {
+            // Remove selected from siblings
+            btn.parentElement.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('border-gold', 'bg-gold/20');
+                b.classList.add('border-gold/30');
+            });
+            
+            // Add selected to clicked
+            btn.classList.remove('border-gold/30');
+            btn.classList.add('border-gold', 'bg-gold/20');
+            
+            // Store value
+            btn.parentElement.dataset.selected = btn.dataset.value;
+        }
+        
+        function toggleEmotion(btn) {
+            const emotion = btn.dataset.emotion;
+            
+            if (selectedEmotions.includes(emotion)) {
+                selectedEmotions = selectedEmotions.filter(e => e !== emotion);
+                btn.classList.remove('border-gold', 'bg-gold/20');
+                btn.classList.add('border-gold/30');
+            } else {
+                if (selectedEmotions.length < 3) {
+                    selectedEmotions.push(emotion);
+                    btn.classList.remove('border-gold/30');
+                    btn.classList.add('border-gold', 'bg-gold/20');
+                }
+            }
+        }
+        
+        function generateCharacter() {
+            const name = document.getElementById('charName').value;
+            const age = document.getElementById('charAge').value;
+            const objective = document.getElementById('charObjective').value;
+            const conflict = document.getElementById('charConflict').value;
+            
+            if (!name || !objective) {
+                alert('Preencha pelo menos o nome e o objetivo do personagem.');
+                return;
+            }
+            
+            // Generate analysis
+            const analyses = [
+                `Este personagem carrega uma intensidade emocional profunda. Seu desejo por "${objective}" revela uma alma em busca de significado.`,
+                `Há uma contradição fascinante aqui: entre o que deseja e o que teme. Isso cria um terreno fértil para o drama.`,
+                `A corporeidade sugerida indica alguém que ocupa o espaço de forma única. Explore como a idade de ${age} anos molda seus movimentos.`
+            ];
+            
+            const randomAnalysis = analyses[Math.floor(Math.random() * analyses.length)];
+            
+            // Display results
+            document.getElementById('resultName').textContent = name;
+            document.getElementById('resultContent').innerHTML = `
+                <p class="mb-4">${randomAnalysis}</p>
+                <p class="text-gold/80">Sugestão de trabalho: Comece pelas ações físicas simples. Como este personagem acorda? Como toma café? A partir daí, construa camadas.</p>
+            `;
+            
+            document.getElementById('resultObjective').textContent = objective;
+            document.getElementById('resultConflict').textContent = conflict || 'Conflito interno não definido';
+            
+            nextStep(4);
+        }
+        
+        function saveCharacter() {
+            const name = document.getElementById('charName').value;
+            const charCount = parseInt(document.getElementById('charCount').textContent) + 1;
+            document.getElementById('charCount').textContent = charCount;
+            
+            // Add to saved characters
+            const container = document.getElementById('savedCharacters');
+            const emptyMsg = container.querySelector('.italic');
+            if (emptyMsg) emptyMsg.remove();
+            
+            const charDiv = document.createElement('div');
+            charDiv.className = 'bg-black/30 p-4 rounded-lg border border-gold/20';
+            charDiv.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h4 class="text-gold font-semibold">${name}</h4>
+                        <p class="text-gray-500 text-xs">Criado em ${new Date().toLocaleDateString()}</p>
+                    </div>
+                    <button class="text-gold hover:text-yellow-400"><i class="fas fa-eye"></i></button>
+                </div>
+            `;
+            container.appendChild(charDiv);
+            
+            // XP reward
+            addXP(50);
+            alert('Personagem salvo no seu diário! +50 XP');
+        }
+        
+        function resetCharacter() {
+            currentLabStep = 1;
+            selectedEmotions = [];
+            document.querySelectorAll('.step-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById('step1').classList.remove('hidden');
+            document.querySelectorAll('.step-indicator').forEach((ind, i) => {
+                if (i > 0) {
+                    ind.classList.remove('active', 'text-gold', 'border-gold');
+                    ind.classList.add('text-gray-500', 'border-gray-600');
+                }
+            });
+            document.querySelectorAll('input, textarea, select').forEach(i => i.value = '');
+            document.querySelectorAll('.option-btn, .emotion-btn').forEach(b => {
+                b.classList.remove('border-gold', 'bg-gold/20');
+                b.classList.add('border-gold/30');
+            });
+        }
+        
+        // Quiz Functions
+        function startQuiz() {
+            document.getElementById('quizStart').classList.add('hidden');
+            document.getElementById('quizQuestion').classList.remove('hidden');
+            currentQuestion = 0;
+            quizScore = 0;
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            const q = quizData[currentQuestion];
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('progressBar').style.width = ((currentQuestion + 1) / 10) * 100 + '%';
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('div');
+                btn.className = 'quiz-option p-4 border border-gold/30 rounded-lg cursor-pointer flex items-center space-x-3';
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-gold/20 text-gold flex items-center justify-center font-bold text-sm">${String.fromCharCode(65 + i)}</span>
+                    <span class="text-gray-300">${opt}</span>
+                `;
+                btn.onclick = () => selectAnswer(i, btn);
+                container.appendChild(btn);
+            });
+            
+            document.getElementById('feedbackArea').classList.add('hidden');
+        }
+        
+        function selectAnswer(index, btn) {
+            const q = quizData[currentQuestion];
+            const isCorrect = index === q.correct;
+            
+            // Disable all options
+            document.querySelectorAll('.quiz-option').forEach(b => {
+                b.style.pointerEvents = 'none';
+            });
+            
+            // Show correct/wrong
+            if (isCorrect) {
+                btn.classList.add('correct');
+                quizScore += 10;
+                document.getElementById('currentScore').textContent = quizScore;
+            } else {
+                btn.classList.add('wrong');
+                document.querySelectorAll('.quiz-option')[q.correct].classList.add('correct');
+            }
+            
+            // Show feedback
+            const feedback = document.getElementById('feedbackContent');
+            feedback.className = `p-4 rounded-lg ${isCorrect ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400'}`;
+            feedback.innerHTML = `
+                <div class="font-bold mb-1">${isCorrect ? 'Correto!' : 'Incorreto'}</div>
+                <div class="text-sm">${q.explanation}</div>
+            `;
+            document.getElementById('feedbackArea').classList.remove('hidden');
+        }
+        
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+        
+        function showResults() {
+            document.getElementById('quizQuestion').classList.add('hidden');
+            document.getElementById('quizResults').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = quizScore;
+            
+            let message = '';
+            if (quizScore >= 90) {
+                message = 'Incrível! Você é um verdadeiro mestre do teatro brasileiro!';
+                document.getElementById('ach3').classList.remove('opacity-50');
+                addXP(100);
+            } else if (quizScore >= 70) {
+                message = 'Muito bom! Você conhece bem a história do teatro nacional.';
+                addXP(75);
+            } else if (quizScore >= 50) {
+                message = 'Bom trabalho! Continue estudando para aperfeiçoar seus conhecimentos.';
+                addXP(50);
+            } else {
+                message = 'Continue praticando! O teatro é uma arte que se aprende todos os dias.';
+                addXP(25);
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('quizCompleted').textContent = parseInt(document.getElementById('quizCompleted').textContent) + 1;
+        }
+        
+        function restartQuiz() {
+            document.getElementById('quizResults').classList.add('hidden');
+            document.getElementById('quizStart').classList.remove('hidden');
+        }
+        
+        // Diary Functions
+        function saveEntry() {
+            const type = document.getElementById('entryType').value;
+            const content = document.getElementById('entryContent').value;
+            const date = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+            
+            if (!content) {
+                alert('Escreva algo sobre sua prática.');
+                return;
+            }
+            
+            const container = document.getElementById('entriesList');
+            const emptyMsg = container.querySelector('.italic');
+            if (emptyMsg) emptyMsg.remove();
+            
+            const entry = document.createElement('div');
+            entry.className = 'bg-gray-900/30 p-6 rounded-xl border border-gold/10 hover:border-gold/30 transition animate-fade-in';
+            
+            const typeLabels = {
+                'pratica': 'Prática',
+                'reflexao': 'Reflexão',
+                'personagem': 'Personagem',
+                'emocional': 'Emocional'
+            };
+            
+            entry.innerHTML = `
+                <div class="flex justify-between items-start mb-3">
+                    <div class="flex items-center space-x-3">
+                        <span class="px-3 py-1 bg-gold/20 text-gold text-xs rounded-full">${typeLabels[type]}</span>
+                        <span class="text-gray-500 text-sm">${date}</span>
+                    </div>
+                    <button class="text-gray-500 hover:text-gold transition"><i class="fas fa-ellipsis-h"></i></button>
+                </div>
+                <p class="text-gray-300 text-sm leading-relaxed">${content}</p>
+            `;
+            
+            container.insertBefore(entry, container.children[1]);
+            
+            // Clear form
+            document.getElementById('entryContent').value = '';
+            
+            // Update stats
+            const diaryCount = container.querySelectorAll('.bg-gray-900\\/30').length;
+            document.getElementById('diary-count').textContent = diaryCount;
+            
+            addXP(20);
+            alert('Entrada salva! +20 XP');
+        }
+        
+        function addGoal() {
+            const goal = prompt('Qual sua nova meta de estudo?');
+            if (goal) {
+                const list = document.getElementById('goalsList');
+                const item = document.createElement('div');
+                item.className = 'flex items-center space-x-3';
+                item.innerHTML = `
+                    <input type="checkbox" class="w-4 h-4 rounded border-gold/30 text-gold focus:ring-gold bg-black">
+                    <span class="text-gray-300 text-sm">${goal}</span>
+                `;
+                list.appendChild(item);
+            }
+        }
+        
+        // XP System
+        function addXP(amount) {
+            userXP += amount;
+            if (userXP >= 100) {
+                userLevel++;
+                userXP = userXP - 100;
+                document.getElementById('userLevel').textContent = `Nível ${userLevel}`;
+                document.getElementById('diaryLevel').textContent = userLevel;
+                alert(`Parabéns! Você alcançou o Nível ${userLevel}!`);
+            }
+        }
+        
+        // Personality Modal
+        function showPersonality(person) {
+            const data = {
+                nelson: {
+                    name: 'Nelson Rodrigues',
+                    role: 'Dramaturgo',
+                    bio: 'Nelson Rodrigues (1912-1980) foi o mais importante dramaturgo brasileiro do século XX. Criou o "drama de costume" brasileiro, explorando a tragédia na vida cotidiana da classe média carioca. Suas obras abordam temas como adultério, incesto, loucura e a violência urbana.'
+                },
+                augusto: {
+                    name: 'Augusto Boal',
+                    role: 'Diretor e Teorico',
+                    bio: 'Augusto Boal (1931-2009) revolucionou o teatro mundial com o Teatro do Oprimido. Sua técnica usa o teatro como ferramenta de transformação social, permitindo que o espectador se torne protagonista através do Teatro Fórum.'
+                },
+                zecelso: {
+                    name: 'Zé Celso Martinez Corrêa',
+                    role: 'Diretor',
+                    bio: 'Fundador do Teatro Oficina em 1958, Zé Celso é conhecido por sua estética radical e experimental. Dirigiu montagens históricas como "O Rei da Vela" e "Boca de Ouro", influenciando gerações de artistas.'
+                },
+                fernanda: {
+                    name: 'Fernanda Montenegro',
+                    role: 'Atriz',
+                    bio: 'Considerada a maior atriz brasileira viva, Fernanda Montenegro tem carreira de mais de 70 anos. De Nelson Rodrigues a Shakespeare, passou por todos os grandes autores e formatos, do teatro ao cinema e TV.'
+                }
+            };
+            
+            const p = data[person];
+            document.getElementById('modalContent').innerHTML = `
+                <h3 class="font-theatrical text-2xl text-gold mb-2">${p.name}</h3>
+                <p class="text-red-400 text-sm mb-4">${p.role}</p>
+                <p class="text-gray-300 leading-relaxed">${p.bio}</p>
+            `;
+            
+            document.getElementById('personalityModal').classList.remove('hidden');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+        
+        // Library Search
+        function searchLibrary() {
+            const term = document.getElementById('searchLib').value.toLowerCase();
+            const cards = document.querySelectorAll('#libraryGrid > div');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(term) ? 'block' : 'none';
+            });
+        }
+        
+        // Toggle Details
+        function toggleDetail(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+        
+        // Data Persistence
+        function loadUserData() {
+            // In a real app, this would load from localStorage or API
+            console.log('User data loaded');
+        }
+        
+        function saveUserData() {
+            // In a real app, this would save to localStorage or API
+            console.log('User data saved');
+        }
+    </script>
+</body>
+</html>
